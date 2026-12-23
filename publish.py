@@ -39,6 +39,7 @@ VERSION = re.compile(r"^(mix|master|version|take|edit|v)\s*\d*", re.I)
 LOSSLESS = (".wav", ".aif", ".aiff", ".flac")
 LOSSY = (".mp3", ".m4a")
 SKIP_DIRS = {"env", "venv", "node_modules", "archive", "session", "stems", "__pycache__"}
+PLAIN_FOLDERS = {"claude", "codex"}   # working folders, not shown as a label
 SETTLE_SECONDS = 20          # leave files alone while they are still being written
 PEAKS = 600                  # loudness points stored per song
 STATE = SITE / ".publish-state.json"
@@ -98,6 +99,8 @@ def find_songs():
                 waiting = True
                 continue
             group = here.parent.name if here.parent != SOURCE else ""
+            if group.lower() in PLAIN_FOLDERS:
+                group = ""
             songs.append({
                 "stem": stem,
                 "path": path,
@@ -348,14 +351,16 @@ def git(*args, check=True):
 
 
 def push(notes):
-    git("add", "-A")
+    # Only the generated files are committed here. Edits to the page itself
+    # are left for you to commit when they are ready.
+    git("add", "-A", "--", "tracks.json", "audio", "art")
     if git("diff", "--cached", "--quiet", check=False).returncode != 0:
         message = "; ".join(notes) if notes else "Update site"
         git("commit", "-m", message[:200])
     ahead = git("rev-list", "--count", "@{u}..HEAD", check=False)
     if ahead.returncode == 0 and ahead.stdout.strip() == "0":
         return
-    git("pull", "--rebase", check=False)
+    git("pull", "--rebase", "--autostash", check=False)
     result = git("push", check=False)
     if result.returncode != 0:
         log("Push failed, will try again next time:", result.stderr.strip()[-300:])
