@@ -35,7 +35,8 @@ ALBUM = "Summer Noise"
 ARTIST = "Wrenasmir"
 
 FINAL = re.compile(r"(?<![a-z])finals?(?![a-z])", re.I)
-VERSION = re.compile(r"^(mix|master|version|take|edit|v)\s*\d*", re.I)
+VERSION = re.compile(r"^(mix|master(ed)?|version|take|edit|v)\s*\d*", re.I)
+MASTER = re.compile(r"^master(ed)?\b", re.I)
 LOSSLESS = (".wav", ".aif", ".aiff", ".flac")
 LOSSY = (".mp3", ".m4a")
 SKIP_DIRS = {"env", "venv", "node_modules", "archive", "session", "stems", "__pycache__"}
@@ -116,6 +117,15 @@ def split_title(stem):
     if len(parts) > 1 and VERSION.match(parts[-1]):
         return " - ".join(parts[:-1]), parts[-1]
     return stem, ""
+
+
+def masters_only(songs):
+    """Once a song has a master, its earlier mixes come off the page."""
+    mastered = {split_title(s["stem"])[0].lower() for s in songs
+                if MASTER.match(split_title(s["stem"])[1])}
+    return [s for s in songs
+            if split_title(s["stem"])[0].lower() not in mastered
+            or MASTER.match(split_title(s["stem"])[1])]
 
 
 # ---------------------------------------------------------------- audio
@@ -276,6 +286,7 @@ def load_json(path, fallback):
 
 def build():
     songs, waiting = find_songs()
+    songs = masters_only(songs)
     state = load_json(STATE, {})
     old_tracks = {t["id"]: t for t in load_json(SITE / "tracks.json", {}).get("tracks", [])}
     (SITE / "audio").mkdir(exist_ok=True)
