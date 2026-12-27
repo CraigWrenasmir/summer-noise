@@ -161,6 +161,10 @@ html[data-phase="dawn"] .new{color:#06021c}
 
 footer{padding:40px var(--edge) 0;font-size:15px}
 footer span{background:var(--panel);color:var(--quiet);padding:2px 8px}
+footer details{margin-top:10px;padding:4px 8px;width:fit-content;max-width:38rem;background:var(--panel);color:var(--quiet)}
+footer summary{cursor:pointer}
+footer details p{margin:12px 0 6px;line-height:1.5}
+footer details a{color:inherit;text-underline-offset:2px}
 
 @media (max-width:430px){
   .song h2{font-size:23px}
@@ -188,7 +192,14 @@ Noise</h1>
   <noscript><p style="background:#0f0733;color:#fff;padding:10px">Turn on JavaScript to play the songs.</p></noscript>
 </main>
 
-<footer><span>Working title. Mixes may change.</span></footer>
+<footer><span>Working title. Mixes may change.</span>
+<details>
+<summary>Sample credits</summary>
+<p><strong>Study 10</strong> closes with dialogue and sound effects from <a href="https://commons.wikimedia.org/wiki/File:Private_Snafu_-_Spies.ogv">Private Snafu, Spies</a> (1943), made by Warner Bros. for the U.S. Army. U.S. National Archives 111-M-929.</p>
+<p><strong>Study 11</strong> uses recordings by <a href="https://librivox.org/">LibriVox</a> readers, including excerpts from <a href="https://www.openslr.org/12/">LibriSpeech</a> © 2014 Vassil Panayotov, licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Words and syllables were cut, rearranged, time-stretched, retuned and harmonised to sing an original melody.</p>
+<p>With thanks to Brad Bush, Julian Jamison, Kristen McQuillin, Lyn Stanley, Mark F. Smith, Neil Satterlund, AJai Hilton, Bill Kneeland, David Jenkins, Dianne, Heather Hogan, Jen Maxwell, LadyBug, Leni, Michele Fry, Michelle Goode, Nolan Fout, Paul-Gabriel Wiener, Tim Bower, Tim Perkins, amycsj and thecheops.</p>
+</details>
+</footer>
 
 <div class="bar" id="bar" hidden>
   <input id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Position in song">
