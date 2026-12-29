@@ -1,6 +1,6 @@
-# Summer Noise
+# CRT Sunshower
 
-Listening page for songs in progress by Wrenasmir. Summer Noise is a working title.
+Listening page for songs in progress by Wrenasmir.
 
 https://craigwrenasmir.github.io/summer-noise/
 
@@ -18,4 +18,5 @@ The page checks for new songs each time it is opened and every few minutes while
 
 - `index.html` is the whole page.
 - `tracks.json`, `audio/` and `art/` are written by `publish.py`. Don't edit them by hand.
+- `covers/` holds finished artwork. A picture named after a song, such as `covers/movement-i.jpg`, is shown for that song in place of its drawn tile.
 - `fonts/` holds Pixelify Sans, used under the SIL Open Font License (see `fonts/OFL.txt`).

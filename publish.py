@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish finished songs to the Summer Noise page.
+"""Publish finished songs to the CRT Sunshower page.
 
 Looks through the music folder for any folder with "Final" in its name,
 turns each song in it into an MP3 for streaming, and rebuilds tracks.json.
@@ -31,7 +31,7 @@ from pathlib import Path
 
 SITE = Path(__file__).resolve().parent
 SOURCE = Path(os.environ.get("SUMMER_NOISE_SOURCE", "~/Trash-Noise-Ambience")).expanduser()
-ALBUM = "Summer Noise"
+ALBUM = "CRT Sunshower"
 ARTIST = "Wrenasmir"
 
 FINAL = re.compile(r"(?<![a-z])finals?(?![a-z])", re.I)
@@ -68,6 +68,16 @@ def natural(text):
 
 def slugify(text):
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or "song"
+
+
+def finished_cover(title):
+    """A cover saved by hand in covers/, named after the song (covers/movement-i.jpg),
+    is used in place of the drawn tile, whichever mix or master is on the page."""
+    for ending in (".jpg", ".png"):
+        name = f"covers/{slugify(title)}{ending}"
+        if (SITE / name).exists():
+            return name
+    return None
 
 
 # ---------------------------------------------------------------- finding songs
@@ -305,6 +315,11 @@ def build():
         if (known and previous and known.get("signature") == song["signature"]
                 and (SITE / previous["file"]).exists() and (SITE / previous["art"]).exists()):
             previous.update(title=title, version=version, group=song["group"])
+            wanted = finished_cover(title) or f"art/{track_id}.png"
+            if previous["art"] != wanted:
+                if wanted.startswith("art/"):
+                    draw_cover(track_id, SITE / wanted)
+                previous["art"] = wanted
             tracks.append(previous)
             new_state[track_id] = known
             continue
@@ -323,8 +338,10 @@ def build():
         digest = hashlib.sha1(scratch.read_bytes()).hexdigest()[:8]
         audio_file = f"audio/{track_id}-{digest}.mp3"
         scratch.replace(SITE / audio_file)
-        art_file = f"art/{track_id}.png"
-        draw_cover(track_id, SITE / art_file)
+        art_file = finished_cover(title)
+        if not art_file:
+            art_file = f"art/{track_id}.png"
+            draw_cover(track_id, SITE / art_file)
 
         added = (previous or {}).get("added") or datetime.datetime.fromtimestamp(
             song["made"]).astimezone().isoformat(timespec="seconds")
@@ -364,7 +381,7 @@ def git(*args, check=True):
 def push(notes):
     # Only the generated files are committed here. Edits to the page itself
     # are left for you to commit when they are ready.
-    git("add", "-A", "--", "tracks.json", "audio", "art")
+    git("add", "-A", "--", "tracks.json", "audio", "art", "covers")
     if git("diff", "--cached", "--quiet", check=False).returncode != 0:
         message = "; ".join(notes) if notes else "Update site"
         git("commit", "-m", message[:200])

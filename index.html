@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Summer Noise</title>
+<title>CRT Sunshower</title>
 <meta name="description" content="Wrenasmir. Songs for a new album, added as each one is finished.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#070327">
@@ -59,7 +59,7 @@ h1{
   position:relative;
   display:inline-block;
   font-weight:700;
-  font-size:clamp(64px,21vw,168px);
+  font-size:clamp(40px,13.6vw,150px);
   line-height:.8;
   letter-spacing:-.01em;
   white-space:pre;
@@ -180,8 +180,8 @@ footer details a{color:inherit;text-underline-offset:2px}
 <canvas id="scene" aria-hidden="true"></canvas>
 
 <header class="sky">
-  <h1 data-text="Summer&#10;Noise">Summer
-Noise</h1>
+  <h1 data-text="CRT&#10;Sunshower">CRT
+Sunshower</h1>
   <p class="about"><span>Wrenasmir. Songs for a new album, added here as each one is finished.</span></p>
   <button class="clock" id="clock" type="button" aria-label="Change the time of day in the picture">Newcastle</button>
 </header>
@@ -192,7 +192,7 @@ Noise</h1>
   <noscript><p style="background:#0f0733;color:#fff;padding:10px">Turn on JavaScript to play the songs.</p></noscript>
 </main>
 
-<footer><span>Working title. Mixes may change.</span>
+<footer><span>Mixes may change.</span>
 <details>
 <summary>Sample credits</summary>
 <p><strong>Study 10</strong> closes with dialogue and sound effects from <a href="https://commons.wikimedia.org/wiki/File:Private_Snafu_-_Spies.ogv">Private Snafu, Spies</a> (1943), made by Warner Bros. for the U.S. Army. U.S. National Archives 111-M-929.</p>
@@ -218,7 +218,7 @@ Noise</h1>
 (() => {
 'use strict';
 
-const ARTIST = 'Wrenasmir', ALBUM = 'Summer Noise';
+const ARTIST = 'Wrenasmir', ALBUM = 'CRT Sunshower';
 const PLAY = 'M1 0h2v1h2v1h2v1h1v2h-1v1h-2v1h-2v1h-2z';
 const PAUSE = 'M1 0h2v8h-2zM5 0h2v8h-2z';
 const $ = id => document.getElementById(id);
@@ -395,7 +395,9 @@ function describe(t) {
     title: fullName(t),
     artist: ARTIST,
     album: ALBUM,
-    artwork: [{src: new URL(t.art, location.href).href, sizes: '512x512', type: 'image/png'}],
+    artwork: [/\.jpe?g$/i.test(t.art)
+      ? {src: new URL(t.art, location.href).href, sizes: '1024x1024', type: 'image/jpeg'}
+      : {src: new URL(t.art, location.href).href, sizes: '512x512', type: 'image/png'}],
   });
 }
 
