@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CRT Sunshower</title>
-<meta name="description" content="Wrenasmir. Songs for a new album, added as each one is finished.">
+<meta name="description" content="CRT Sunshower by Wrenasmir. Listen to the full album, four movements and sixteen studies.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#070327">
 <link rel="icon" type="image/png" href="icon.png">
@@ -182,7 +182,7 @@ footer details a{color:inherit;text-underline-offset:2px}
 <header class="sky">
   <h1 data-text="CRT&#10;Sunshower">CRT
 Sunshower</h1>
-  <p class="about"><span>Wrenasmir. Songs for a new album, added here as each one is finished.</span></p>
+  <p class="about"><span>Wrenasmir. Four movements, sixteen studies.</span></p>
   <button class="clock" id="clock" type="button" aria-label="Change the time of day in the picture">Newcastle</button>
 </header>
 
@@ -232,6 +232,31 @@ const audio = new Audio();
 audio.preload = 'metadata';
 let tracks = [], listStamp = '', current = -1, pendingSeek = null, rows = new Map();
 
+const isAlbum = t => t && t.id === 'crt-sunshower-master';
+const albumIndex = [
+  [0.000000, 'I', 'Study 05'],
+  [281.278254, 'I', 'Study 06'],
+  [628.914626, 'I', 'Study 07'],
+  [826.444966, 'I', 'Study 08'],
+  [971.600317, 'II', 'Study 09'],
+  [1343.774989, 'II', 'Study 10'],
+  [1543.274989, 'II', 'Study 11'],
+  [1719.024989, 'II', 'Study 12'],
+  [1952.841882, 'III', 'Study 13'],
+  [2294.554989, 'III', 'Study 14'],
+  [2602.323379, 'III', 'Study 16'],
+  [2812.673379, 'III', 'Study 04'],
+  [2954.511791, 'IV', 'Study 01'],
+  [3194.623379, 'IV', 'Study 02'],
+  [3406.623379, 'IV', 'Study 18'],
+  [3674.623379, 'IV', 'Study 19'],
+];
+function albumPart(seconds) {
+  let i = 0;
+  while (i + 1 < albumIndex.length && seconds >= albumIndex[i + 1][0]) i++;
+  const [, movement, study] = albumIndex[i];
+  return movement + ' / ' + study;
+}
 const fmt = s => {
   s = Math.max(0, Math.round(s || 0));
   return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
@@ -427,6 +452,10 @@ function tick(at) {
   const t = tracks[current];
   if (!t) return;
   const now = typeof at === 'number' ? at : audio.currentTime;
+  if (isAlbum(t)) {
+    const label = albumPart(now);
+    if ($('nowMix').textContent !== label) $('nowMix').textContent = label;
+  }
   const total = lengthOf(t);
   const part = total ? Math.min(1, now / total) : 0;
   $('time').textContent = `${fmt(now)} / ${fmt(total)}`;
@@ -454,7 +483,7 @@ function paintAll() {
   });
   $('toggleIcon').setAttribute('d', playing ? PAUSE : PLAY);
   $('toggle').setAttribute('aria-label', playing ? 'Pause' : 'Play');
-  document.title = playing && tracks[current] ? `${tracks[current].title}, ${ALBUM}` : ALBUM;
+  document.title = playing && tracks[current] && !isAlbum(tracks[current]) ? `${tracks[current].title}, ${ALBUM}` : ALBUM;
   tick();
 }
 
@@ -504,7 +533,7 @@ audio.addEventListener('seeked', lockScreenClock);
 audio.addEventListener('play', () => { paintAll(); lockScreenClock(); });
 audio.addEventListener('pause', () => { paintAll(); remember(true); });
 audio.addEventListener('ended', () => {
-  if (current + 1 < tracks.length) load(current + 1, true);
+  if (!isAlbum(tracks[current]) && current + 1 < tracks.length) load(current + 1, true);
   else paintAll();
 });
 audio.addEventListener('error', () => {
